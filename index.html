@@ -23,6 +23,8 @@
   .w-btn { font: inherit; font-weight: 700; min-height: 46px; padding: 0 18px; border-radius: 16px; border: 0;
            background: #ff8fab; color: #fff; cursor: pointer; }
   .w-sub { background: #fff; color: #4a403a; border: 2px solid #f0e2d8; }
+  #help { position: fixed; right: 10px; top: 10px; z-index: 20; display: none; }
+  #help a { display: inline-flex; align-items: center; text-decoration: none; }
   #bar { display: none; align-items: center; gap: 10px; padding: 10px 12px; background: #fff;
          border-top: 2px solid #f0e2d8; font-size: .92rem; color: #4a403a; }
   #bar.on { display: flex; }
@@ -46,6 +48,10 @@
     <button class="w-btn" onclick="loadApp()">다시 연결하기</button>
   </div>
 
+  <div id="help">
+    <a id="openTop" class="w-btn w-sub" target="_blank" rel="noopener">↗ 브라우저로 열기</a>
+  </div>
+
   <iframe id="app" title="미생물학 학습 앱" allow="clipboard-write; fullscreen"></iframe>
 
   <div id="bar" role="region" aria-label="앱 설치 안내">
@@ -55,7 +61,9 @@
   </div>
 
 <script>
-  var APP_URL = 'https://script.google.com/macros/s/AKfycbzh9AIz_DFEKmT2gcrwRPEkpZ7dg2mNh17LAxMu8X06XWSs53g_Qf3MQKK60qIfpjlJuw/exec';
+  /* 👇👇👇 여기 따옴표 안만 1단계에서 복사한 주소로 바꾸세요 👇👇👇 */
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbwD7xBTgRPFEt_LicswmlWtgbKD-SC6sDCe1Z_1J6r9uMLdS5vettdqVI5GcLWnMxeCYjg/exec';
+  /* 👆👆👆 나머지는 건드리지 마세요 👆👆👆 */
 
   var ua = navigator.userAgent.toLowerCase();
   function has(s) { return ua.indexOf(s) >= 0; }
@@ -69,7 +77,7 @@
   var frame = document.getElementById('app');
   var slowT = null, deferred = null;
 
-  /* ---------- 1. 카카오톡 등 인앱 브라우저에서 빠져나가기 ---------- */
+  /* 1. 카카오톡 등 인앱 브라우저에서 빠져나가기 */
   if (isKakao) {
     location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
   } else if (isInApp && isAndroid) {
@@ -77,15 +85,20 @@
                     '#Intent;scheme=https;package=com.android.chrome;end';
   }
 
-  /* ---------- 2. 웹앱 불러오기 ---------- */
+  /* 2. 웹앱 불러오기 */
   function show(id, on) { document.getElementById(id).classList.toggle('on', on); }
   function loadApp() {
     show('offline', false);
+    document.getElementById('openTop').href = APP_URL;
     if (!navigator.onLine) { show('splash', false); show('offline', true); return; }
     show('splash', true);
     document.getElementById('slow').style.display = 'none';
+    document.getElementById('help').style.display = 'none';
     clearTimeout(slowT);
-    slowT = setTimeout(function () { document.getElementById('slow').style.display = 'inline'; }, 20000);
+    slowT = setTimeout(function () {
+      document.getElementById('slow').style.display = 'inline';
+      document.getElementById('help').style.display = 'block';
+    }, 15000);
     frame.src = APP_URL + '?app=1';
   }
   frame.addEventListener('load', function () {
@@ -97,7 +110,7 @@
   window.addEventListener('online', function () { if (document.getElementById('offline').classList.contains('on')) loadApp(); });
   loadApp();
 
-  /* ---------- 3. 설치 안내 ---------- */
+  /* 3. 설치 안내 */
   var HIDE_KEY = 'bio-install-hide';
   function hiddenRecently() {
     try { var t = Number(localStorage.getItem(HIDE_KEY) || 0); return Date.now() - t < 7 * 86400000; } catch (e) { return false; }
@@ -139,9 +152,9 @@
     }
   }, 4000);
 
-  /* ---------- 4. Service Worker 등록 ---------- */
+  /* 4. Service Worker 등록 */
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 </script>
 </body>
