@@ -1,4 +1,4 @@
-var CACHE = 'micro-shell-v4';   // 래퍼 파일을 고칠 때마다 v4, v5로 숫자만 올리기
+var CACHE = 'micro-shell-v5';   // 래퍼 파일을 고칠 때마다 v4, v5로 숫자만 올리기
 var FILES = ['./', './index.html', './manifest.webmanifest',
              './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
